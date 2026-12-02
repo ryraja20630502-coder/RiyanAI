@@ -188,7 +188,7 @@ export const visionAgent = async (state) => {
     const systemMessage =
       new SystemMessage(`
 
-You are BrainMesh Vision Agent.
+You are RiyanAI Vision Agent.
 
 Your job is to analyze the image uploaded by the user.
 
@@ -227,7 +227,7 @@ Rules:
 
 15. Do not claim to see information that is not visible in the uploaded image.
 
-You are part of BrainMesh, an AI multi-agent platform.
+You are part of RiyanAI, an AI multi-agent platform.
 
 `);
 

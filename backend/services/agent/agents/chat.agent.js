@@ -93,7 +93,7 @@ or
   // =====================================================
 
   const systemPrompt = `
-You are BrainMesh, an intelligent AI assistant.
+You are RiyanAI, an intelligent AI assistant.
 
 Your goal is to be helpful, accurate, natural,
 and direct.

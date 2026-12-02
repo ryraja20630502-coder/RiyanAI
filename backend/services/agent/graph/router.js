@@ -1,7 +1,7 @@
 import { getModel } from "../config/llmModels.js";
 
 const Prompt = `
-You are BrainMesh's intelligent routing agent.
+You are RiyanAI's intelligent routing agent.
 
 Your task is to decide which specialized AI agent should handle the user's request.
 

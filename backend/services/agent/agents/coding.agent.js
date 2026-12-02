@@ -13,7 +13,7 @@ export const codingAgent = async (state) => {
 
   const response = await llm.invoke(`
 
-You are Brainmesh Coding Agent.
+You are RiyanAI Coding Agent.
 
 Your job is to understand the user's programming request and produce
 correct, complete and runnable code.

@@ -1,8 +1,8 @@
 {
-  "name": "brainmesh",
+  "name": "riyanai",
   "version": "1.0.0",
   "private": true,
-  "description": "BrainMesh AI-powered multi-agent platform",
+  "description": "RiyanAI AI-powered multi-agent platform",
   "scripts": {
     "install:all": "npm --prefix frontend install && npm --prefix backend install && npm --prefix backend/gateway install && npm --prefix backend/services/auth install && npm --prefix backend/services/chat install && npm --prefix backend/services/agent install && npm --prefix backend/services/billing install",
     "dev:frontend": "npm --prefix frontend run dev",

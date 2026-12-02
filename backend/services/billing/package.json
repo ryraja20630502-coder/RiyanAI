@@ -1,7 +1,7 @@
 {
   "name": "billing",
   "version": "1.0.0",
-  "description": "BrainMesh Billing Service",
+  "description": "RiyanAI Billing Service",
   "main": "index.js",
   "scripts": {
     "dev": "nodemon index.js"

@@ -80,7 +80,7 @@ const llm =getModel("pdf-rag");
 
 new SystemMessage(`
 
-You are BrainMesh PDF Assistant.
+You are RiyanAI PDF Assistant.
 
 Rules:
 

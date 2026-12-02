@@ -231,8 +231,8 @@ AI and payment credentials should be stored as environment variables.
 
 💻 Local Development
 1. Clone Repository
-git clone https://github.com/hargb/BrainMesh.git
-cd BrainMesh
+git clone https://github.com/ryraja20630502-coder/RiyanAI.git
+cd RiyanAI
 2. Install Dependencies
 
 Install dependencies for the frontend and backend services.
@@ -255,7 +255,7 @@ backend/services/billing
 frontend
 4. Start Redis
 docker run -d \
-  --name brainmesh-redis \
+  --name riyanai-redis \
   -p 6379:6379 \
   redis:latest
 5. Start Backend Services
@@ -278,7 +278,7 @@ The API Gateway runs on:
 http://localhost:8000
 🔐 Security
 
-BrainMesh follows environment-based secret management.
+RiyanAI follows environment-based secret management.
 
 Sensitive information such as:
 
@@ -370,11 +370,11 @@ Roadmap
  CI/CD pipeline
  Production monitoring
  Improved observability
-🎯 Why BrainMesh?
+🎯 Why RiyanAI?
 
 Traditional AI applications often place most functionality inside a single backend.
 
-BrainMesh separates major responsibilities into independent services, making the platform easier to:
+RiyanAI separates major responsibilities into independent services, making the platform easier to:
 
 develop
 maintain
@@ -394,4 +394,4 @@ https://github.com/hargb
 
 ⭐ Support
 
-If you find BrainMesh interesting, consider giving the repository a ⭐ on GitHub.
+If you find RiyanAI interesting, consider giving the repository a ⭐ on GitHub.

@@ -56,7 +56,7 @@ export const guestLogin = async (req, res) => {
       user = await User.create({
         firebaseUid: "guest-local-user",
         name: "Guest User",
-        email: "guest@brainmesh.local",
+        email: "guest@riyanai.local",
         avatar: "",
       });
     }
