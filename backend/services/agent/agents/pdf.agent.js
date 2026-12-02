@@ -1,0 +1,441 @@
+import path from "path";
+import { fileURLToPath } from "url";
+
+import { getModel } from "../config/llmModels.js";
+import { generatePdf } from "../generators/pdf/pdf.renderer.js";
+
+
+// ==========================================
+// PATH SETUP
+// ==========================================
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+
+// ==========================================
+// PDF AGENT
+// ==========================================
+
+export const pdfAgent = async (state) => {
+
+  console.log("📄 PDF AGENT STARTED");
+
+  try {
+
+    // ========================================
+    // 1. GET USER PROMPT
+    // ========================================
+
+    const prompt = state?.prompt?.trim();
+
+
+    if (!prompt) {
+
+      return {
+        ...state,
+
+        aiResponse:
+          "Please tell me what PDF you want me to create.",
+
+        images: [],
+        artifacts: [],
+        directResponse: true,
+      };
+
+    }
+
+
+    console.log("📝 PDF REQUEST:", prompt);
+
+
+    // ========================================
+    // 2. GET LLM
+    // ========================================
+
+    const llm = getModel("pdf");
+
+
+    // ========================================
+    // 3. ASK LLM FOR STRUCTURED CONTENT
+    // ========================================
+
+    const response = await llm.invoke(`
+
+You are BrainMesh's professional PDF content generator.
+
+The user wants a PDF document.
+
+USER REQUEST:
+${prompt}
+
+
+Your task is to create structured content for the PDF.
+
+Return ONLY valid JSON.
+
+Do NOT use Markdown.
+Do NOT use code blocks.
+Do NOT add explanations before or after the JSON.
+
+
+The JSON must follow EXACTLY this structure:
+
+{
+  "title": "Document title",
+  "subtitle": "Optional subtitle",
+  "introduction": "Introduction paragraph",
+  "sections": [
+    {
+      "heading": "Section heading",
+      "paragraphs": [
+        "Paragraph 1",
+        "Paragraph 2"
+      ],
+      "bullets": [
+        "Bullet 1",
+        "Bullet 2"
+      ]
+    }
+  ],
+  "conclusion": "Conclusion paragraph"
+}
+
+
+RULES:
+
+1. Always generate a meaningful title.
+2. Always generate an introduction.
+3. Generate multiple logical sections.
+4. Use paragraphs where explanation is needed.
+5. Use bullets where useful.
+6. Always generate a conclusion.
+7. Follow the user's requested language.
+8. Follow the user's requested document type.
+9. If the user specifies a number of pages, generate enough content for approximately that length.
+10. If the user does not specify a document type, default to a professional report.
+11. Do not invent unnecessary requirements.
+12. Keep the document logically organized.
+13. Never return invalid JSON.
+`);
+
+
+    // ========================================
+    // 4. GET LLM CONTENT
+    // ========================================
+
+    let rawContent = "";
+
+
+    if (typeof response?.content === "string") {
+
+      rawContent = response.content;
+
+    } else if (Array.isArray(response?.content)) {
+
+      rawContent = response.content
+        .map((item) => {
+
+          if (typeof item === "string") {
+            return item;
+          }
+
+          return item?.text || "";
+
+        })
+        .join("");
+
+    } else {
+
+      rawContent = String(
+        response?.content || ""
+      );
+
+    }
+
+
+    rawContent = rawContent.trim();
+
+
+    console.log(
+      "🤖 RAW LLM RESPONSE:",
+      rawContent.substring(0, 500)
+    );
+
+
+    // ========================================
+    // 5. REMOVE ACCIDENTAL CODE FENCES
+    // ========================================
+
+    rawContent = rawContent
+      .replace(/^```json\s*/i, "")
+      .replace(/^```\s*/i, "")
+      .replace(/\s*```$/i, "")
+      .trim();
+
+
+    // ========================================
+    // 6. PARSE JSON
+    // ========================================
+
+    let documentData;
+
+
+    try {
+
+      documentData = JSON.parse(rawContent);
+
+    } catch (error) {
+
+      console.error(
+        "❌ PDF JSON PARSE ERROR:",
+        error.message
+      );
+
+
+      return {
+        ...state,
+
+        aiResponse:
+          "I couldn't generate the PDF structure correctly. Please try again.",
+
+        images: [],
+        artifacts: [],
+        directResponse: true,
+      };
+
+    }
+
+
+    // ========================================
+    // 7. BASIC VALIDATION
+    // ========================================
+
+    if (
+      !documentData ||
+      typeof documentData !== "object"
+    ) {
+
+      throw new Error(
+        "Invalid PDF document structure."
+      );
+
+    }
+
+
+    if (
+      !documentData.title ||
+      typeof documentData.title !== "string"
+    ) {
+
+      documentData.title = "BrainMesh Document";
+
+    }
+
+
+    if (
+      !documentData.introduction ||
+      typeof documentData.introduction !== "string"
+    ) {
+
+      documentData.introduction =
+        "This document was generated by BrainMesh.";
+
+    }
+
+
+    if (
+      !Array.isArray(documentData.sections)
+    ) {
+
+      documentData.sections = [];
+
+    }
+
+
+    if (
+      !documentData.conclusion ||
+      typeof documentData.conclusion !== "string"
+    ) {
+
+      documentData.conclusion =
+        "This document was generated based on the user's request.";
+
+    }
+
+
+    // ========================================
+    // 8. NORMALIZE SECTIONS
+    // ========================================
+
+    documentData.sections =
+      documentData.sections
+        .filter(
+          (section) =>
+            section &&
+            typeof section === "object"
+        )
+        .map((section) => ({
+
+          heading:
+            typeof section.heading === "string"
+              ? section.heading
+              : "Section",
+
+          paragraphs:
+            Array.isArray(section.paragraphs)
+              ? section.paragraphs
+                  .filter(
+                    (paragraph) =>
+                      typeof paragraph === "string" &&
+                      paragraph.trim()
+                  )
+                  .map(
+                    (paragraph) =>
+                      paragraph.trim()
+                  )
+              : [],
+
+          bullets:
+            Array.isArray(section.bullets)
+              ? section.bullets
+                  .filter(
+                    (bullet) =>
+                      typeof bullet === "string" &&
+                      bullet.trim()
+                  )
+                  .map(
+                    (bullet) =>
+                      bullet.trim()
+                  )
+              : [],
+
+        }));
+
+
+    console.log(
+      "📚 SECTIONS:",
+      documentData.sections.length
+    );
+console.log("🔥 PDF TITLE:", documentData.title);
+console.log("🔥 PDF INTRO:", documentData.introduction);
+console.log(
+  "🔥 PDF SECTIONS DATA:",
+  JSON.stringify(documentData.sections, null, 2)
+);
+console.log("🔥 PDF CONCLUSION:", documentData.conclusion);
+
+    // ========================================
+    // 9. OUTPUT FILE
+    // ========================================
+
+    const fileName =
+      `pdf-${Date.now()}.pdf`;
+
+
+    const outputPath = path.join(
+      __dirname,
+      "../uploads",
+      fileName
+    );
+
+
+    console.log(
+      "📁 PDF OUTPUT:",
+      outputPath
+    );
+
+
+    // ========================================
+    // 10. GENERATE PDF
+    // ========================================
+
+    await generatePdf({
+
+      title: documentData.title,
+
+      subtitle:
+        documentData.subtitle || "",
+
+      introduction:
+        documentData.introduction,
+
+      sections:
+        documentData.sections,
+
+      conclusion:
+        documentData.conclusion,
+
+      outputPath,
+
+    });
+
+
+    // ========================================
+    // 11. CHECK FILE
+    // ========================================
+
+    console.log(
+      "✅ PDF GENERATED SUCCESSFULLY"
+    );
+
+
+    // ========================================
+    // 12. RETURN ARTIFACT
+    // ========================================
+
+    return {
+
+      ...state,
+
+      aiResponse:
+        `PDF generated successfully: ${documentData.title}`,
+
+      images: [],
+
+      artifacts: [
+
+        {
+          type: "pdf",
+
+          fileName,
+
+          mimeType: "application/pdf",
+
+          path: outputPath,
+
+        },
+
+      ],
+
+      directResponse: true,
+
+    };
+
+
+  } catch (error) {
+
+    console.error(
+      "❌ PDF AGENT ERROR:",
+      error
+    );
+
+
+    return {
+
+      ...state,
+
+      aiResponse:
+        `PDF generation failed: ${error.message}`,
+
+      images: [],
+
+      artifacts: [],
+
+      directResponse: true,
+
+    };
+
+  }
+
+};
