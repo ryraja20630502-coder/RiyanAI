@@ -1,8 +1,8 @@
-# 🧠 BrainMesh
+# 🧠 RiyanAI
 
 > AI-powered multi-agent platform built with a scalable microservices architecture.
 
-BrainMesh is an AI platform that combines multiple specialized AI agents with a microservices-based backend. It provides intelligent conversational experiences, document processing, RAG capabilities, coding assistance, web search, image generation, PDF/PPT generation, authentication, and billing.
+RiyanAI is an AI platform that combines multiple specialized AI agents with a microservices-based backend. It provides intelligent conversational experiences, document processing, RAG capabilities, coding assistance, web search, image generation, PDF/PPT generation, authentication, and billing.
 
 ---
 
@@ -31,7 +31,7 @@ BrainMesh is an AI platform that combines multiple specialized AI agents with a 
 
 # 🏗️ Architecture
 
-BrainMesh follows a microservices architecture where individual backend responsibilities are separated into independent services.
+RiyanAI follows a microservices architecture where individual backend responsibilities are separated into independent services.
 
 ```text
                          ┌─────────────────────┐
