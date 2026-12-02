@@ -37,10 +37,11 @@ console.log("Request Body:", req.body);
       email:user.email,
       avatar:user.avatar
     }),"EX",7 * 24 * 60 * 60)
+    const isProd = process.env.NODE_ENV === "production";
     res.cookie("session", sessionId, {
       httpOnly: true,
-      secure: false,
-      sameSite: "strict",
+      secure: isProd,
+      sameSite: isProd ? "none" : "strict",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
     return res.status(200).json(user);
@@ -74,10 +75,11 @@ export const guestLogin = async (req, res) => {
       7 * 24 * 60 * 60
     );
 
+    const isProd = process.env.NODE_ENV === "production";
     res.cookie("session", sessionId, {
       httpOnly: true,
-      secure: false,
-      sameSite: "strict",
+      secure: isProd,
+      sameSite: isProd ? "none" : "strict",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
@@ -96,7 +98,12 @@ export const logOut=async (req,res)=>{
     if (sessionId) {
       await redis.del(`session-${sessionId}`)
     }
-    res.clearCookie("session")
+    const isProd = process.env.NODE_ENV === "production";
+    res.clearCookie("session", {
+      httpOnly: true,
+      secure: isProd,
+      sameSite: isProd ? "none" : "strict",
+    })
     return res.status(200).json({message:`logout successfully`})
   }
   catch(error){

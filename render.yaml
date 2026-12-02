@@ -1,0 +1,76 @@
+services:
+  - type: web
+    name: riyanai-auth
+    runtime: node
+    plan: free
+    rootDir: backend/services/auth
+    buildCommand: npm install && npm --prefix ../.. install
+    startCommand: node index.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: FIREBASE_PROJECT_ID
+        sync: false
+
+  - type: web
+    name: riyanai-chat
+    runtime: node
+    plan: free
+    rootDir: backend/services/chat
+    buildCommand: npm install
+    startCommand: node index.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+
+  - type: web
+    name: riyanai-agent
+    runtime: node
+    plan: free
+    rootDir: backend/services/agent
+    buildCommand: npm install && npm --prefix ../.. install
+    startCommand: node index.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: CHAT_SERVICE
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: FIRECRAWL_API_KEY
+        sync: false
+
+  - type: web
+    name: riyanai-gateway
+    runtime: node
+    plan: free
+    rootDir: backend/gateway
+    buildCommand: npm install && npm --prefix .. install
+    startCommand: node index.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: FRONTEND_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: AUTH_SERVICE
+        sync: false
+      - key: CHAT_SERVICE
+        sync: false
+      - key: AGENT_SERVICE
+        sync: false
